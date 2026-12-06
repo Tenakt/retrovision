@@ -1,0 +1,12 @@
+{
+  "block.retrovision.camera": "Камера наблюдения",
+  "block.retrovision.monitor": "Монитор наблюдения",
+  "message.retrovision.camera.linked": "Камера подключена к монитору. Установите её на стену не дальше 200 блоков.",
+  "message.retrovision.camera.already_linked": "Эта камера уже подключена к этому монитору.",
+  "message.retrovision.camera.bound_to_other_monitor": "Эта камера уже привязана к другому монитору.",
+  "message.retrovision.camera.not_linked": "Сначала подключите камеру: нажмите ПКМ по монитору, держа камеру в руке.",
+  "message.retrovision.camera.wrong_dimension": "Камеру можно установить только в том измерении, где находится монитор.",
+  "message.retrovision.camera.too_far": "Камера должна находиться не дальше 200 блоков от монитора.",
+  "message.retrovision.camera.monitor_missing": "Монитор, к которому привязана камера, больше не найден.",
+  "message.retrovision.monitor.full": "К монитору уже подключено максимальное количество камер: %s."
+}

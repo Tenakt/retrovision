@@ -1,0 +1,12 @@
+{
+  "block.retrovision.camera": "Security Camera",
+  "block.retrovision.monitor": "Surveillance Monitor",
+  "message.retrovision.camera.linked": "Camera linked to the monitor. Place it on a wall within 200 blocks.",
+  "message.retrovision.camera.already_linked": "This camera is already linked to this monitor.",
+  "message.retrovision.camera.bound_to_other_monitor": "This camera is already bound to another monitor.",
+  "message.retrovision.camera.not_linked": "Link the camera first: right-click a monitor while holding the camera.",
+  "message.retrovision.camera.wrong_dimension": "The camera must be placed in the same dimension as its monitor.",
+  "message.retrovision.camera.too_far": "The camera must be within 200 blocks of its monitor.",
+  "message.retrovision.camera.monitor_missing": "The monitor linked to this camera could not be found.",
+  "message.retrovision.monitor.full": "This monitor already has the maximum number of cameras: %s."
+}

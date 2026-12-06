@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": { "model": "retrovision:block/camera" },
+    "facing=east":  { "model": "retrovision:block/camera", "y": 90 },
+    "facing=south": { "model": "retrovision:block/camera", "y": 180 },
+    "facing=west":  { "model": "retrovision:block/camera", "y": 270 }
+  }
+}
