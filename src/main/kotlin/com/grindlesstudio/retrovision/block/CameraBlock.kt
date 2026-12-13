@@ -8,6 +8,7 @@ import net.minecraft.core.Direction
 import net.minecraft.core.component.DataComponents
 import net.minecraft.network.chat.Component
 import net.minecraft.world.entity.LivingEntity
+import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.context.BlockPlaceContext
 import net.minecraft.world.level.BlockGetter
@@ -15,6 +16,8 @@ import net.minecraft.world.level.Level
 import net.minecraft.world.level.LevelAccessor
 import net.minecraft.world.level.LevelReader
 import net.minecraft.world.level.block.Block
+import net.minecraft.world.InteractionResult
+import net.minecraft.world.phys.BlockHitResult
 import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.level.block.EntityBlock
 import net.minecraft.world.level.block.entity.BlockEntity
@@ -94,6 +97,41 @@ class CameraBlock(properties: BlockBehaviour.Properties) : Block(properties), En
         } else {
             super.updateShape(state, direction, neighborState, level, currentPos, neighborPos)
         }
+    }
+
+    override fun useWithoutItem(
+        state: BlockState,
+        level: Level,
+        pos: BlockPos,
+        player: Player,
+        hit: BlockHitResult
+    ): InteractionResult {
+        if (level.isClientSide) return InteractionResult.SUCCESS
+
+        val camera = level.getBlockEntity(pos) as? CameraBlockEntity
+            ?: return InteractionResult.PASS
+
+        if (player.isShiftKeyDown) {
+            camera.rotateViewPitch(1)
+            player.displayClientMessage(
+                Component.translatable(
+                    "message.retrovision.camera.tilted",
+                    camera.viewPitchSteps * 10
+                ),
+                true
+            )
+        } else {
+            camera.rotateViewYaw(1)
+            player.displayClientMessage(
+                Component.translatable(
+                    "message.retrovision.camera.rotated",
+                    camera.viewYawSteps * 10
+                ),
+                true
+            )
+        }
+
+        return InteractionResult.CONSUME
     }
 
     override fun newBlockEntity(pos: BlockPos, state: BlockState): BlockEntity {

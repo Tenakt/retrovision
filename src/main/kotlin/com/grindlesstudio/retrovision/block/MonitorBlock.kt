@@ -2,16 +2,19 @@ package com.grindlesstudio.retrovision.block
 
 import com.grindlesstudio.retrovision.blockentity.MonitorBlockEntity
 import com.grindlesstudio.retrovision.camera.CameraItemData
+import com.grindlesstudio.retrovision.network.payload.OpenMonitorScreenPayload
 import com.grindlesstudio.retrovision.registry.ModItems
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
+import net.minecraft.core.component.DataComponents
 import net.minecraft.network.chat.Component
+import net.minecraft.server.level.ServerPlayer
+import net.minecraft.world.InteractionHand
+import net.minecraft.world.InteractionResult
 import net.minecraft.world.ItemInteractionResult
+import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.context.BlockPlaceContext
-import net.minecraft.world.entity.player.Player
-import net.minecraft.world.InteractionHand
-import net.minecraft.world.phys.BlockHitResult
 import net.minecraft.world.level.BlockGetter
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.LevelAccessor
@@ -24,9 +27,11 @@ import net.minecraft.world.level.block.state.BlockBehaviour
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.level.block.state.StateDefinition
 import net.minecraft.world.level.block.state.properties.BlockStateProperties
+import net.minecraft.world.phys.BlockHitResult
 import net.minecraft.world.phys.shapes.CollisionContext
 import net.minecraft.world.phys.shapes.Shapes
 import net.minecraft.world.phys.shapes.VoxelShape
+import net.neoforged.neoforge.network.PacketDistributor
 
 class MonitorBlock(properties: BlockBehaviour.Properties) : Block(properties), EntityBlock {
 
@@ -64,10 +69,7 @@ class MonitorBlock(properties: BlockBehaviour.Properties) : Block(properties), E
         }
     }
 
-    /**
-     * Right-clicking the monitor with a camera item reserves that exact item
-     * for this monitor. The camera can then be placed within 200 blocks.
-     */
+    /** Holding a camera and right-clicking links that exact item to this monitor. */
     override fun useItemOn(
         stack: ItemStack,
         state: BlockState,
@@ -102,7 +104,13 @@ class MonitorBlock(properties: BlockBehaviour.Properties) : Block(properties), E
         }
 
         val cameraId = CameraItemData.readCameraId(stack) ?: java.util.UUID.randomUUID()
-        when (monitor.addCamera(cameraId)) {
+        val cameraName = if (stack.has(DataComponents.CUSTOM_NAME)) {
+            stack.hoverName.string.take(MAX_CAMERA_NAME_LENGTH)
+        } else {
+            ""
+        }
+
+        when (monitor.addCamera(cameraId, cameraName)) {
             MonitorBlockEntity.AddCameraResult.ADDED -> {
                 CameraItemData.bindToMonitor(stack, cameraId, pos, currentDimension)
                 player.displayClientMessage(
@@ -112,7 +120,7 @@ class MonitorBlock(properties: BlockBehaviour.Properties) : Block(properties), E
             }
 
             MonitorBlockEntity.AddCameraResult.ALREADY_LINKED -> {
-                // Also repairs the item-side binding if this ID was already stored on the monitor.
+                monitor.updateCameraName(cameraId, cameraName)
                 CameraItemData.bindToMonitor(stack, cameraId, pos, currentDimension)
                 player.displayClientMessage(
                     Component.translatable("message.retrovision.camera.already_linked"),
@@ -135,6 +143,27 @@ class MonitorBlock(properties: BlockBehaviour.Properties) : Block(properties), E
         return ItemInteractionResult.sidedSuccess(false)
     }
 
+    /** Empty-hand right-click opens the monitor's camera control screen. */
+    override fun useWithoutItem(
+        state: BlockState,
+        level: Level,
+        pos: BlockPos,
+        player: Player,
+        hit: BlockHitResult
+    ): InteractionResult {
+        if (level.isClientSide) return InteractionResult.SUCCESS
+
+        val monitor = level.getBlockEntity(pos) as? MonitorBlockEntity
+            ?: return InteractionResult.PASS
+
+        val serverPlayer = player as? ServerPlayer ?: return InteractionResult.CONSUME
+        PacketDistributor.sendToPlayer(
+            serverPlayer,
+            OpenMonitorScreenPayload(pos.immutable(), monitor.getCameraEntries())
+        )
+        return InteractionResult.CONSUME
+    }
+
     override fun newBlockEntity(pos: BlockPos, state: BlockState): BlockEntity {
         return MonitorBlockEntity(pos, state)
     }
@@ -152,6 +181,7 @@ class MonitorBlock(properties: BlockBehaviour.Properties) : Block(properties), E
 
     companion object {
         val FACING = BlockStateProperties.HORIZONTAL_FACING
+        private const val MAX_CAMERA_NAME_LENGTH = 64
 
         private val MONITOR_SHAPE: VoxelShape = Shapes.box(
             3.0 / 16.0, 0.0, 3.0 / 16.0,

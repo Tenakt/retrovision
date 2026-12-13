@@ -1,8 +1,12 @@
 {
   "required": true,
   "package": "com.grindlesstudio.retrovision.mixin",
+  "refmap": "mixin.refmap.json",
   "compatibilityLevel": "JAVA_21",
   "mixins": [],
+  "client": [
+    "LevelRendererCameraFeedMixin"
+  ],
   "injectors": {
     "defaultRequire": 1
   },
