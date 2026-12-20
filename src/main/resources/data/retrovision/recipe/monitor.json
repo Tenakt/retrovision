@@ -1,0 +1,30 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "create"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ABC",
+    "DEF",
+    "GHI"
+  ],
+  "key": {
+    "A": { "item": "create:copper_sheet" },
+    "B": { "item": "create:transmitter" },
+    "C": { "item": "create:copper_sheet" },
+    "D": { "item": "create:electron_tube" },
+    "E": { "item": "minecraft:glass_pane" },
+    "F": { "item": "create:electron_tube" },
+    "G": { "item": "create:sturdy_sheet" },
+    "H": { "item": "create:transmitter" },
+    "I": { "item": "create:sturdy_sheet" }
+  },
+  "result": {
+    "id": "retrovision:monitor",
+    "count": 1
+  }
+}

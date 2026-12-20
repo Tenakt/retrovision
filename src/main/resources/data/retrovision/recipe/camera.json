@@ -1,0 +1,30 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "create"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ABC",
+    "DEF",
+    "GHI"
+  ],
+  "key": {
+    "A": { "item": "create:transmitter" },
+    "B": { "item": "create:sturdy_sheet" },
+    "C": { "item": "minecraft:redstone" },
+    "D": { "item": "create:sturdy_sheet" },
+    "E": { "item": "create:polished_rose_quartz" },
+    "F": { "item": "create:sturdy_sheet" },
+    "G": { "item": "create:copper_sheet" },
+    "H": { "item": "create:sturdy_sheet" },
+    "I": { "item": "create:transmitter" }
+  },
+  "result": {
+    "id": "retrovision:camera",
+    "count": 1
+  }
+}
